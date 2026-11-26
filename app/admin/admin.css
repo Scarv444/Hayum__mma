@@ -1,0 +1,89 @@
+/* Admin panel styles. Reuses the storefront's variables (colours, fonts) from globals.css. */
+.adm{max-width:none;margin:0;display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start}
+.adm.single{display:block}
+.adm-head{text-align:left;padding-top:56px;padding-bottom:36px}
+.adm-main{min-width:0}
+.adm-side{position:sticky;top:calc(var(--hh) + 16px);display:flex;flex-direction:column;gap:14px}
+.adm-tabs{display:flex;flex-direction:column;gap:6px}
+.adm-tabs button{height:44px;padding:0 16px;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;transition:color .2s,border-color .2s}
+.adm-tabs button i{font-style:normal;background:var(--char);padding:1px 8px;font-size:11px;color:var(--bone)}
+.adm-tabs button:hover{color:var(--bone)}
+.adm-tabs button.on{border-color:var(--gold);color:var(--gold-l)}
+.adm-search{width:100%;height:44px;background:var(--coal);border:1px solid var(--line);padding:0 16px;font-size:14px;color:var(--bone);outline:0}
+.adm-search:focus{border-color:var(--gold)}
+.adm-refresh{width:100%;height:44px;padding:0 20px;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-l)}
+.adm-back{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-l)}
+
+.adm-table{border:1px solid var(--line);background:var(--coal)}
+.adm-row{display:grid;grid-template-columns:1.3fr 1.5fr 1.2fr .7fr 1.1fr 1.1fr;gap:16px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:14px;transition:background-color .2s}
+.adm-row:last-child{border-bottom:0}
+a.adm-row:hover{background:var(--char)}
+.adm-row.head{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);padding-top:12px;padding-bottom:12px}
+.adm-row small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pill{display:inline-block;font-style:normal;padding:3px 12px;border:1px solid var(--gold);color:var(--gold-l);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.pill.p-paid,.pill.f-delivered{border-color:var(--ok);color:var(--ok)}
+.pill.p-failed,.pill.f-cancelled{border-color:var(--bad);color:var(--bad)}
+.pill.p-awaiting_payment,.pill.f-pending{border-color:var(--mute);color:var(--mute)}
+
+.adm-status{display:flex;flex-wrap:wrap;gap:14px 44px;margin-bottom:28px}
+.adm-status span{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.adm-status b{font-size:14px;font-weight:600}
+.adm-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px;padding:20px;border:1px solid var(--line);background:var(--coal)}
+.adm-act{height:46px;padding:0 22px;letter-spacing:.14em}
+.adm-act:disabled{opacity:.35;cursor:not-allowed;transform:none;filter:none}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.adm-box{border:1px solid var(--line);background:var(--coal);padding:28px}
+.adm-box h3{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.adm-box p{font-size:14px;line-height:1.75;margin-bottom:6px}
+.adm-box a{color:var(--gold-l)}
+.adm-mute{color:var(--mute)}
+.adm-line{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.adm-line small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.adm-line.sum{border-bottom:0;padding:6px 0;color:var(--mute)}
+.adm-line.tot{color:var(--bone);font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.adm-events{list-style:none;margin:0;padding:0}
+.adm-events li{padding:0 0 18px 18px;margin-left:6px;border-left:1px solid var(--line);position:relative;font-size:13.5px}
+.adm-events li::before{content:'';position:absolute;left:-5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.adm-events li:last-child{padding-bottom:0}
+.adm-events b{display:block;font-weight:600}
+.adm-events span,.adm-events small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.adm-events q{display:block;margin-top:6px;font-style:italic;color:var(--bone);quotes:none}
+
+.adm-modal{position:fixed;inset:0;z-index:130;background:rgba(5,4,1,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;overflow:auto}
+.adm-card{background:var(--coal);border:1px solid var(--gold-d);padding:34px;width:100%;max-width:520px;box-shadow:0 30px 80px -20px #000}
+.adm-card h2{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.adm-sub{color:var(--mute);font-size:13px;margin-bottom:16px}
+.adm-lead{font-size:14px;line-height:1.7;margin-bottom:22px}
+.adm-btns{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.adm-btns .btn{height:48px;padding:0 24px}
+
+@media (max-width:900px){
+  .adm{grid-template-columns:1fr}
+  .adm-side{position:static}
+  .adm-tabs{flex-direction:row;flex-wrap:wrap}
+  .adm-grid{grid-template-columns:1fr}
+  .adm-row.head{display:none}
+  .adm-row{grid-template-columns:1fr 1fr;gap:10px 16px}
+  .adm-row>span::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+}
+
+/* section switcher + stock page */
+.adm-nav{display:flex;gap:6px;padding:14px var(--gutter) 0}
+.adm-nav a{height:40px;padding:0 22px;display:inline-flex;align-items:center;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.adm-nav a:hover{color:var(--bone)}
+.adm-nav a.on{border-color:var(--gold);color:var(--gold-l)}
+.pill.s-out{border-color:var(--bad);color:var(--bad)}
+.pill.s-low{border-color:var(--gold);color:var(--gold-l)}
+.pill.s-in{border-color:var(--ok);color:var(--ok)}
+.stk-row{grid-template-columns:2.2fr .8fr 1.2fr 1.6fr}
+.stk-edit{grid-column:2 / span 3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stk-edit input{width:140px;height:44px;background:var(--char);border:1px solid var(--gold);padding:0 14px;font-size:15px;color:var(--bone);outline:0}
+.stk-edit .btn{height:44px;padding:0 20px}
+.adm-edit{height:38px;padding:0 16px;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l)}
+.adm-edit:hover{border-color:var(--gold)}
+@media (max-width:900px){.stk-row{grid-template-columns:1fr 1fr}.stk-edit{grid-column:1 / -1}}
+
+/* size lines under a product on the Stock page: same grid, indented and quieter */
+.stk-size{background:rgba(255,255,255,.015)}
+.stk-size>span:first-child{padding-left:26px;color:var(--mute);font-size:13.5px}
+.stk-size .adm-edit{height:34px}
