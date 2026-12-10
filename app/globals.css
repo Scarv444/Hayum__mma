@@ -515,3 +515,15 @@ footer.site{border-top:1px solid var(--line);background:var(--coal);padding:72px
 .rv-thumbs button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:15px;line-height:1;font-weight:700}
 .rv-fine{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--mute)}
 @media(max-width:700px){.reviews{padding-bottom:70px}.rv{padding:20px 18px}.rv-form{padding:22px 18px}.rv-date{margin-left:0}}
+/* ---------- best-reviews showcase (home page) ---------- */
+.showcase{padding:10px var(--gutter) 64px;scroll-margin-top:calc(var(--hh) + 10px)}
+.sc-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;justify-content:safe center;padding:4px 0}
+.sc-track::-webkit-scrollbar{display:none}
+.sc-card{flex:0 0 min(320px,85%);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px}
+.sc-media{display:block;width:100%;height:240px;object-fit:cover;background:#000;border:1px solid var(--line)}
+.sc-by{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.sc-by a{font-size:12px;letter-spacing:.08em;color:var(--mute);transition:color .2s}.sc-by a:hover{color:var(--gold-l)}
+.sc-nav{display:flex;justify-content:center;gap:12px;margin-top:24px}
+.sc-nav button{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold-l);font-size:24px;line-height:1;transition:transform .3s var(--spring),background-color .2s}
+.sc-nav button:hover{background:rgba(217,169,43,.12);transform:translateY(-2px)}.sc-nav button:active{transform:scale(.96)}
+.rv-form select option{background:var(--coal);color:var(--bone)}

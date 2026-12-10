@@ -3,6 +3,9 @@
 
 export const MAX_WORDS = 50;           // review text, counted in words
 export const MAX_CHARS = 600;
+export const MAX_NAME = 40;
+export const SHOWCASE_MIN_RATING = 4;  // lowest rating that can appear in the home-page showcase
+export const SHOWCASE_SIZE = 12;
 export const MAX_PHOTOS = 4;
 export const MAX_VIDEOS = 1;
 export const MAX_VIDEO_MB = 25;
@@ -18,6 +21,14 @@ export function summarize(rs: { rating: number }[]): { count: number; average: n
   if (!rs.length) return { count: 0, average: 0 };
   const sum = rs.reduce((n, r) => n + r.rating, 0);
   return { count: rs.length, average: Math.round((sum / rs.length) * 10) / 10 };
+}
+
+/** The reviews for the showcase: good ratings only; higher stars first, then ones with a photo or video, then the newest. */
+export function pickBest<T extends { rating: number; created_at: string; review_media?: unknown[] }>(rs: T[]): T[] {
+  const media = (r: T) => (r.review_media?.length ? 1 : 0);
+  return rs.filter((r) => r.rating >= SHOWCASE_MIN_RATING)
+    .sort((a, b) => b.rating - a.rating || media(b) - media(a) || b.created_at.localeCompare(a.created_at))
+    .slice(0, SHOWCASE_SIZE);
 }
 
 /** The public address of a file in the review-media bucket. */

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           <li><b>Account details:</b> your name and email, and your phone number if you give it. If you sign in with Google, Google shares your name and email with us. We never see your Google password.</li>
           <li><b>Order details:</b> what you ordered, your delivery name, address, PIN code, landmark and phone number, and the status of your payment and delivery. If you order again, your last delivery address is saved on your account so we can fill it in for you.</li>
           <li><b>Your cart and likes</b>, so they stay with your account on every device.</li>
-          <li><b>Reviews:</b> if you write a review, your rating, text and any photos or videos you add, and your first name with the initial of your last name. After we approve it, a review is public on the product page.</li>
+          <li><b>Reviews:</b> if you write a review, your rating, text and any photos or videos you add, and the name you type. You don’t need an account. A review is public on the product page as soon as you submit it, and may also appear on the home page. We may remove reviews.</li>
           <li><b>Payment:</b> you pay by UPI directly to our UPI ID. We do not collect or store your card, bank or UPI PIN details. If you send a payment screenshot on WhatsApp, we use it only to find your payment.</li>
           <li><b>Anonymous usage analytics, only if you allow it:</b> pages and products viewed, what you add to your cart, and how you arrived at the site, linked to a random ID and not to your name. We never collect passwords or payment details this way.</li>
         </ul>

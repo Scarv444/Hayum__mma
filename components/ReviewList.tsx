@@ -6,11 +6,11 @@ export function Stars({ value, big = false }: { value: number; big?: boolean }) 
 
 const when = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** The approved reviews of a product: the average rating, then each review with its photos and videos. */
+/** The reviews of a product: the average rating, then each review with its photos and videos. */
 export default function ReviewList({ reviews }: { reviews: Review[] }) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const { count, average } = summarize(reviews);
-  if (!count) return <p className="rv-empty">No reviews yet. Be the first once your order has arrived.</p>;
+  if (!count) return <p className="rv-empty">No reviews yet. Be the first to write one.</p>;
   return (
     <>
       <div className="rv-sum">

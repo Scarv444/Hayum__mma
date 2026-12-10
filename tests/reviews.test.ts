@@ -1,7 +1,7 @@
 /* Review rules: the 50-word cap, rating summary and file addresses. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_WORDS, checkDraft, mediaUrl, summarize, videoExt, wordCount } from '../lib/reviews.ts';
+import { MAX_WORDS, checkDraft, mediaUrl, pickBest, summarize, videoExt, wordCount } from '../lib/reviews.ts';
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => 'w' + i).join(' ');
 
@@ -35,4 +35,11 @@ test('file addresses point at the public review-media bucket and are safely enco
   assert.equal(videoExt('video/webm'), 'webm');
   assert.equal(videoExt('video/quicktime'), 'mov');
   assert.equal(videoExt('video/mp4'), 'mp4');
+});
+
+test('the showcase picks good reviews: stars first, then photos/videos, then newest', () => {
+  const r = (id: string, rating: number, created_at: string, review_media: unknown[] = []) => ({ id, rating, created_at, review_media });
+  const got = pickBest([r('three', 3, '2026-03-01'), r('four', 4, '2026-03-01'), r('old5', 5, '2026-01-01'), r('new5', 5, '2026-02-01'), r('pic5', 5, '2026-01-01', [1])]);
+  assert.deepEqual(got.map((x) => x.id), ['pic5', 'new5', 'old5', 'four']);
+  assert.equal(pickBest(Array.from({ length: 30 }, (_, i) => r(String(i), 5, '2026-01-01'))).length, 12);
 });

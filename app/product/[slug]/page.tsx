@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="arr-head"><p className="eyebrow">What fighters say</p><h2 className="gold-text" id="rvT">Reviews</h2><div className="rule" /></div>
         <div className="rv-in">
           <ReviewList reviews={reviews} />
-          <ReviewForm productId={p.id} slug={p.slug} />
+          <ReviewForm key={p.id} productId={p.id} />
         </div>
       </section>
     </main>

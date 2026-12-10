@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import About from '@/components/About';
 import Athletes from '@/components/Athletes';
 import ProductCard from '@/components/ProductCard';
+import ReviewForm from '@/components/ReviewForm';
+import ReviewShowcase from '@/components/ReviewShowcase';
 import { useSearch } from '@/components/SearchContext';
 import { getCatalogue, PREORDER_IDS } from '@/lib/catalogue';
 import { preOrderURL } from '@/lib/store';
@@ -88,8 +90,11 @@ function Shop() {
       </section>
 
       <Athletes />
+      <ReviewShowcase />
+      <section className="reviews" id="write-review" aria-label="Write a review">
+        <div className="rv-in"><ReviewForm products={ITEMS} /></div>
+      </section>
       <About />
-      {/* Customer Feedback is hidden until there are real, consented customer reviews (components/Feedback.tsx still holds the sample layout). */}
     </>
   );
 }

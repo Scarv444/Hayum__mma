@@ -19,8 +19,8 @@ export type Item = {
 };
 export type Size = { label: string; stock: number | null };   // stock null = not tracked, 0 = sold out
 export type Arrival = { id: string; name: string; cat: string; img: string; alt: string };
-/** New Arrivals that show a "Pre-order Now" button (the others are only "Arriving Soon") */
-export const PREORDER_IDS: ReadonlySet<string> = new Set(['new-rashguard-2', 'new-shorts-2', 'new-rashguard-3', 'new-shorts-3']);
+/** New Arrivals that show a "Pre-order Now" button (any arrival not listed here is only "Arriving Soon") */
+export const PREORDER_IDS: ReadonlySet<string> = new Set(['new-rashguard', 'new-shorts', 'new-rashguard-2', 'new-shorts-2', 'new-rashguard-3', 'new-shorts-3']);
 export type Catalogue = { items: Item[]; groups: Record<string, string>; arrivals: Arrival[] };
 
 /** The boxing-glove description. Only the glove's name changes from one glove type to the next. (The live shop reads the same text from the database: supabase/update-glove-descriptions.sql.) */

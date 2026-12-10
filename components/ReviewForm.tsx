@@ -1,17 +1,14 @@
 'use client';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { toast, useUser } from '@/lib/store';
+import { toast } from '@/lib/store';
 import {
-  MAX_CHARS, MAX_PHOTOS, MAX_VIDEO_MB, MAX_VIDEOS, MAX_WORDS, PHOTO_EDGE, PHOTO_TYPES, VIDEO_TYPES, checkDraft, videoExt, wordCount,
+  MAX_CHARS, MAX_NAME, MAX_PHOTOS, MAX_VIDEO_MB, MAX_VIDEOS, MAX_WORDS, PHOTO_EDGE, PHOTO_TYPES, VIDEO_TYPES, checkDraft, videoExt, wordCount,
   type ReviewMedia,
 } from '@/lib/reviews';
 
-type Phase = 'loading' | 'login' | 'not_buyer' | 'already' | 'ok';
-type Mine = { id: string; status: 'pending' | 'approved' | 'rejected' } | null;
 type Picked = { id: string; kind: 'image' | 'video'; blob: Blob; mime: string; url: string; name: string };
-const clean = (m: string) => m.replace(/^HYM:[A-Z_]+:/, '');
 const BUCKET = 'review-media';
 
 /** Shrinks a phone photo to at most PHOTO_EDGE pixels and re-saves it as a JPEG, so uploads stay small and fast. */
@@ -25,12 +22,12 @@ async function shrinkPhoto(file: File): Promise<Blob> {
   return await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('encode failed'))), 'image/jpeg', 0.82));
 }
 
-/** "Write a review": only for a signed-in customer whose order for this product has been delivered (the database checks too). */
-export default function ReviewForm({ productId, slug }: { productId: string; slug: string }) {
-  const { ready, user } = useUser();
-  const uid = user?.id;
-  const [phase, setPhase] = useState<Phase>('loading');
-  const [mine, setMine] = useState<Mine>(null);
+/** "Write a review": open to everyone, no login. Pass productId on a product page, or products to let the writer choose one.
+    A review is live as soon as it is sent. */
+export default function ReviewForm({ productId, products }: { productId?: string; products?: { id: string; name: string }[] }) {
+  const router = useRouter();
+  const [chosen, setChosen] = useState('');
+  const [name, setName] = useState('');
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState('');
   const [picked, setPicked] = useState<Picked[]>([]);
@@ -42,24 +39,7 @@ export default function ReviewForm({ productId, slug }: { productId: string; slu
 
   useEffect(() => () => { urls.current.forEach((u) => URL.revokeObjectURL(u)); }, []);
 
-  useEffect(() => {
-    if (!ready) return;
-    if (!uid) { setPhase('login'); return; }
-    let live = true;
-    (async () => {
-      const sb = createClient();
-      const r = await sb.rpc('review_status', { p_product_id: productId });
-      if (!live) return;
-      const s = r.error ? 'not_buyer' : (r.data as Phase);
-      if (s === 'already') {
-        const m = await sb.from('reviews').select('id,status').eq('product_id', productId).eq('user_id', uid).maybeSingle();
-        if (live) setMine((m.data as Mine) ?? null);
-      }
-      if (live) setPhase(s === 'ok' || s === 'already' || s === 'login' ? s : 'not_buyer');
-    })();
-    return () => { live = false; };
-  }, [ready, uid, productId]);
-
+  const target = productId ?? chosen;
   const photos = picked.filter((p) => p.kind === 'image').length;
   const videos = picked.length - photos;
   const words = wordCount(body);
@@ -90,55 +70,46 @@ export default function ReviewForm({ productId, slug }: { productId: string; slu
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy || !uid) return;
-    const problem = checkDraft(rating, body);
+    if (busy) return;
+    const problem = !target ? 'Please choose a product.' : !name.trim() ? 'Please enter your name.' : checkDraft(rating, body);
     if (problem) { setErr(problem); return; }
     setBusy(true); setErr('');
     const sb = createClient();
     const uploaded: ReviewMedia[] = [];
     try {
       for (const f of picked) {
-        const path = `${uid}/${crypto.randomUUID()}.${f.kind === 'image' ? 'jpg' : videoExt(f.mime)}`;
+        const path = `guest/${crypto.randomUUID()}.${f.kind === 'image' ? 'jpg' : videoExt(f.mime)}`;
         const up = await sb.storage.from(BUCKET).upload(path, f.blob, { contentType: f.mime, cacheControl: '31536000', upsert: false });
-        if (up.error) throw new Error('upload');
+        if (up.error) throw new Error('We could not upload your files. Please check your connection and try again.');
         uploaded.push({ kind: f.kind, path });
       }
-      const r = await sb.rpc('submit_review', { p_product_id: productId, p_rating: rating, p_body: body.trim(), p_media: uploaded });
-      if (r.error) throw new Error(clean(r.error.message));
-      setDone(true); toast('Thanks! Your review will appear once it has been approved.');
+      const r = await sb.rpc('submit_guest_review', { p_product_id: target, p_name: name.trim(), p_rating: rating, p_body: body.trim(), p_media: uploaded });
+      if (r.error) throw new Error(r.error.message.startsWith('HYM:') ? r.error.message.replace(/^HYM:[A-Z_]+:/, '') : 'We could not send your review. Please try again later.');
+      setDone(true); toast('Thanks! Your review is now live.');
+      window.dispatchEvent(new Event('review-posted'));   // the home-page showcase reloads
+      router.refresh();                                      // the product page's list reloads
     } catch (ex) {
-      if (uploaded.length) void sb.storage.from(BUCKET).remove(uploaded.map((u) => u.path));        // do not leave unused files behind
-      const m = ex instanceof Error ? ex.message : '';
-      setErr(m && m !== 'upload' ? m : 'We could not upload your files. Please check your connection and try again.');
+      setErr(ex instanceof Error ? ex.message : 'We could not send your review. Please try again later.');
       setBusy(false);
     }
   }
 
-  async function removeMine() {
-    if (!mine || busy) return;
-    setBusy(true);
-    const sb = createClient();
-    const r = await sb.rpc('delete_my_review', { p_review_id: mine.id });
-    if (r.error) { setErr(clean(r.error.message)); setBusy(false); return; }
-    const paths = ((r.data as { paths?: string[] } | null)?.paths ?? []);
-    if (paths.length) void sb.storage.from(BUCKET).remove(paths);
-    setMine(null); setPhase('ok'); setBusy(false); toast('Your review was deleted.');
-  }
-
-  if (phase === 'loading') return null;
-  if (phase === 'login') return <p className="rv-note"><Link href={`/login?next=${encodeURIComponent('/product/' + slug)}`}>Log in</Link> to write a review.</p>;
-  if (phase === 'not_buyer') return <p className="rv-note">Only customers whose order for this product has been delivered can write a review.</p>;
-  if (done) return <p className="rv-note ok">Thank you! Your review has been sent and will appear once we have approved it.</p>;
-  if (phase === 'already') return (
-    <div className="rv-note">
-      <p>You have reviewed this product{mine ? (mine.status === 'approved' ? ' and it is live.' : mine.status === 'pending' ? '. It will appear once we have approved it.' : '. It was not approved.') : '.'}</p>
-      {mine && <button type="button" className="alink" disabled={busy} onClick={removeMine}>{busy ? 'Deleting…' : 'Delete my review'}</button>}
-    </div>
-  );
+  if (done) return <p className="rv-note ok">Thank you! Your review is now live.</p>;
 
   return (
     <form className="rv-form" onSubmit={submit} noValidate>
       <h3>Write a review</h3>
+      {!productId && (
+        <label className="field"><span>Product</span>
+          <select value={chosen} onChange={(e) => setChosen(e.target.value)}>
+            <option value="">Choose a product</option>
+            {products?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      )}
+      <label className="field"><span>Your name</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={MAX_NAME} autoComplete="name" />
+      </label>
       <div className="rv-pick" role="radiogroup" aria-label="Your rating">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={n <= rating ? 'on' : ''} onClick={() => setRating(n)}>★</button>
@@ -170,7 +141,7 @@ export default function ReviewForm({ productId, slug }: { productId: string; slu
 
       <p className="msg err" role="alert">{err}</p>
       <button className="btn gold" type="submit" disabled={busy || words > MAX_WORDS}>{busy ? 'Sending…' : 'Submit review'}</button>
-      <p className="rv-fine">Reviews are checked before they appear. Photos and videos you add will be public once approved.</p>
+      <p className="rv-fine">Your name, review, photos and videos will be public as soon as you submit.</p>
     </form>
   );
 }

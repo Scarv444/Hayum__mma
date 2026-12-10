@@ -4,13 +4,13 @@ import { toast } from '@/lib/store';
 import { fetchAdminReviews, moderateReview, stamp, type AdminReview } from '@/lib/admin';
 import { mediaUrl, wordCount } from '@/lib/reviews';
 
-type Tab = 'pending' | 'approved' | 'rejected';
-const TABS: { key: Tab; label: string }[] = [{ key: 'pending', label: 'Waiting for approval' }, { key: 'approved', label: 'Approved' }, { key: 'rejected', label: 'Rejected' }];
+type Tab = 'approved' | 'rejected';
+const TABS: { key: Tab; label: string }[] = [{ key: 'approved', label: 'Live' }, { key: 'rejected', label: 'Removed' }];
 
 export default function AdminReviews() {
   const [rows, setRows] = useState<AdminReview[] | null>(null);
   const [err, setErr] = useState('');
-  const [tab, setTab] = useState<Tab>('pending');
+  const [tab, setTab] = useState<Tab>('approved');
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -22,24 +22,24 @@ export default function AdminReviews() {
     return () => { live = false; };
   }, [attempt]);
 
-  const counts = useMemo(() => ({ pending: 0, approved: 0, rejected: 0, ...Object.fromEntries(TABS.map((t) => [t.key, (rows ?? []).filter((r) => r.status === t.key).length])) }) as Record<Tab, number>, [rows]);
+  const counts = useMemo(() => ({ approved: 0, rejected: 0, ...Object.fromEntries(TABS.map((t) => [t.key, (rows ?? []).filter((r) => r.status === t.key).length])) }) as Record<Tab, number>, [rows]);
   const shown = (rows ?? []).filter((r) => r.status === tab);
 
   async function decide(r: AdminReview, decision: 'approved' | 'rejected') {
     if (busy) return;
-    if (decision === 'rejected' && !window.confirm('Reject this review? It will not be shown on the site.')) return;
+    if (decision === 'rejected' && !window.confirm('Remove this review from the site?')) return;
     setBusy(r.id);
     const res = await moderateReview(r.id, decision);
     setBusy(null);
     if ('err' in res) { toast(res.err); return; }
     setRows((all) => (all ?? []).map((x) => (x.id === r.id ? { ...x, status: decision } : x)));
-    toast(decision === 'approved' ? 'Review approved — it is now live.' : 'Review rejected.');
+    toast(decision === 'approved' ? 'Review restored — it is live again.' : 'Review removed.');
   }
 
   return (
     <>
       <div className="pagehead adm-head"><p className="eyebrow">Admin</p><h1 className="gold-text">Reviews</h1>
-        <p>Reviews only appear on the site after you approve them. Check the text and any photos or videos first.</p></div>
+        <p>Reviews go live as soon as they are sent. Remove any you don’t want on the site.</p></div>
       <main><div className="wrap adm single">
         <div className="adm-tabs" role="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 }}>
           {TABS.map((t) => (
@@ -66,8 +66,8 @@ export default function AdminReviews() {
               </div>
             )}
             <div className="adm-btns" style={{ justifyContent: 'flex-start' }}>
-              {r.status !== 'approved' && <button className="btn gold adm-act" disabled={busy === r.id} onClick={() => decide(r, 'approved')}>Approve</button>}
-              {r.status !== 'rejected' && <button className="btn line adm-act" disabled={busy === r.id} onClick={() => decide(r, 'rejected')}>Reject</button>}
+              {r.status !== 'approved' && <button className="btn gold adm-act" disabled={busy === r.id} onClick={() => decide(r, 'approved')}>Restore</button>}
+              {r.status !== 'rejected' && <button className="btn line adm-act" disabled={busy === r.id} onClick={() => decide(r, 'rejected')}>Remove</button>}
             </div>
           </article>
         ))}
